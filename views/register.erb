@@ -1,0 +1,31 @@
+<div class="row">
+  <div class="col-md-4 col-md-offset-4">
+    <div class="panel panel-default">
+      <div class="panel-heading"><h3 class="panel-title">Rejestracja</h3></div>
+      <div class="panel-body">
+        <% if @error %>
+          <div class="alert alert-danger"><%= @error %></div>
+        <% end %>
+        <form action="/register" method="post">
+          <div class="form-group">
+            <label>Imie i nazwisko</label>
+            <input type="text" name="name" class="form-control" required>
+          </div>
+          <div class="form-group">
+            <label>Email</label>
+            <input type="email" name="email" class="form-control" required>
+          </div>
+          <div class="form-group">
+            <label>Haslo</label>
+            <input type="password" name="password" class="form-control" required minlength="6">
+          </div>
+          <div class="form-group">
+            <label>Powtorz haslo</label>
+            <input type="password" name="password_confirm" class="form-control" required>
+          </div>
+          <button type="submit" class="btn btn-success btn-block">Zarejestruj</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,67 @@
+<div class="row">
+  <div class="col-md-5">
+    <% if @product.image_url %>
+      <img src="<%= @product.image_url %>" class="img-responsive" alt="<%= @product.name %>">
+    <% else %>
+      <div style="height:300px;background:#eee;display:flex;align-items:center;justify-content:center">
+        <span class="text-muted">Brak zdjecia produktu</span>
+      </div>
+    <% end %>
+  </div>
+  <div class="col-md-7">
+    <nav>
+      <ol class="breadcrumb">
+        <li><a href="/">Strona glowna</a></li>
+        <li><a href="/products">Produkty</a></li>
+        <li><a href="/products?category=<%= @product.category %>"><%= @product.category&.capitalize %></a></li>
+        <li class="active"><%= @product.name %></li>
+      </ol>
+    </nav>
+
+    <h1><%= @product.name %></h1>
+    <p class="text-muted">SKU: <%= @product.sku || 'N/A' %> | Kategoria: <%= @product.category %></p>
+
+    <hr>
+
+    <h2 style="color:#e74c3c"><%= format_price(@product.price) %></h2>
+    <p class="text-muted small">(cena netto, do ceny nalezy doliczyc 23% VAT: <%= format_price(@product.price_gross) %> brutto)</p>
+
+    <p>
+      <% if @product.in_stock? %>
+        <span class="label label-success">Dostepny (<%=@product.stock%> szt.)</span>
+      <% else %>
+        <span class="label label-danger">Brak w magazynie</span>
+      <% end %>
+    </p>
+
+    <p><%= @product.description %></p>
+
+    <% if @product.in_stock? %>
+    <form action="/cart/add" method="post" class="form-inline">
+      <input type="hidden" name="product_id" value="<%= @product.id %>">
+      <div class="form-group">
+        <label>Ilosc:</label>
+        <input type="number" name="quantity" value="1" min="1" max="<%= @product.stock %>" class="form-control" style="width:80px">
+      </div>
+      <button type="submit" class="btn btn-success btn-lg">Dodaj do koszyka</button>
+    </form>
+    <% end %>
+  </div>
+</div>
+
+<% if @related.any? %>
+<hr>
+<h3>Podobne produkty</h3>
+<div class="row">
+  <% @related.each do |p| %>
+  <div class="col-md-3">
+    <div class="thumbnail">
+      <div class="caption">
+        <h4><a href="/products/<%= p.id %>"><%= p.name %></a></h4>
+        <p><%= format_price(p.price) %></p>
+      </div>
+    </div>
+  </div>
+  <% end %>
+</div>
+<% end %>

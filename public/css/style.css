@@ -1,0 +1,78 @@
+/* Glowny arkusz stylow sklepu */
+/* Ostatnia zmiana: 2021-11-03 (Marek) */
+/* TODO: porzadny redesign strony - "wkrotce" */
+
+body {
+    font-family: 'Helvetica Neue', Arial, sans-serif;
+    background-color: #f8f8f8;
+}
+
+.navbar-brand {
+    font-weight: bold;
+    color: #e74c3c !important;
+}
+
+.navbar-brand:hover {
+    color: #c0392b !important;
+}
+
+/* Thumbnail produktu */
+.thumbnail {
+    border-radius: 4px;
+    transition: box-shadow 0.2s;
+    background: white;
+    margin-bottom: 20px;
+    height: 100%;
+}
+
+.thumbnail:hover {
+    box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+}
+
+.thumbnail .caption h3,
+.thumbnail .caption h4 {
+    font-size: 15px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+/* Jumbotron */
+.jumbotron {
+    background: linear-gradient(135deg, #e74c3c, #c0392b);
+    color: white;
+    border-radius: 8px;
+    padding: 40px;
+}
+
+.jumbotron h1 {
+    color: white;
+}
+
+.jumbotron .btn-primary {
+    background: white;
+    color: #e74c3c;
+    border: none;
+}
+
+/* Admin panel */
+.panel-primary .panel-heading { background-color: #3498db; border-color: #3498db; }
+.panel-warning .panel-heading  { background-color: #f39c12; border-color: #f39c12; }
+.panel-success .panel-heading  { background-color: #27ae60; border-color: #27ae60; }
+
+/* Flash messages */
+.alert { border-radius: 4px; }
+
+/* Footer */
+footer { color: #999; }
+
+/* Utility */
+.text-price {
+    color: #e74c3c;
+    font-weight: bold;
+    font-size: 1.2em;
+}
+
+/* HACK: Bootstrap 3 + navbar-fixed-top = padding top */
+/* Musimy dodac padding do body bo navbar je przykrywa */
+body { padding-top: 60px; }

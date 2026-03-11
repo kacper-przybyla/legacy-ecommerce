@@ -1,0 +1,69 @@
+<h2>Panel Administratora</h2>
+
+<div class="row">
+  <div class="col-md-3">
+    <div class="panel panel-primary">
+      <div class="panel-heading">Zamowienia ogolnie</div>
+      <div class="panel-body"><h2><%= @stats[:total_orders] %></h2></div>
+    </div>
+  </div>
+  <div class="col-md-3">
+    <div class="panel panel-warning">
+      <div class="panel-heading">Oczekujace</div>
+      <div class="panel-body"><h2><%= @stats[:pending_orders] %></h2></div>
+    </div>
+  </div>
+  <div class="col-md-3">
+    <div class="panel panel-info">
+      <div class="panel-heading">Produkty</div>
+      <div class="panel-body"><h2><%= @stats[:total_products] %></h2></div>
+    </div>
+  </div>
+  <div class="col-md-3">
+    <div class="panel panel-success">
+      <div class="panel-heading">Uzytkownicy</div>
+      <div class="panel-body"><h2><%= @stats[:total_users] %></h2></div>
+    </div>
+  </div>
+</div>
+
+<div class="row">
+  <div class="col-md-6">
+    <div class="panel panel-default">
+      <div class="panel-heading">Przychody dzisiaj</div>
+      <div class="panel-body"><h3><%= format_price(@stats[:revenue_today]) %></h3></div>
+    </div>
+  </div>
+  <div class="col-md-6">
+    <div class="panel panel-default">
+      <div class="panel-heading">Przychody w tym miesiacu</div>
+      <div class="panel-body"><h3><%= format_price(@stats[:revenue_month]) %></h3></div>
+    </div>
+  </div>
+</div>
+
+<h3>Ostatnie zamowienia</h3>
+<table class="table table-striped">
+  <thead>
+    <tr><th>#</th><th>Uzytkownik</th><th>Kwota</th><th>Status</th><th>Data</th><th></th></tr>
+  </thead>
+  <tbody>
+    <% @recent_orders.each do |order| %>
+    <tr>
+      <td><%= order.id %></td>
+      <td><%= order.user_email || 'N/A' %></td>
+      <td><%= format_price(order.total) %></td>
+      <td><span class="label label-info"><%= order.status %></span></td>
+      <td><%= order.created_at %></td>
+      <td><a href="/orders/<%= order.id %>" class="btn btn-xs btn-default">Podglad</a></td>
+    </tr>
+    <% end %>
+  </tbody>
+</table>
+
+<div class="row">
+  <div class="col-md-12">
+    <a href="/admin/orders" class="btn btn-default">Wszystkie zamowienia</a>
+    <a href="/admin/products" class="btn btn-default">Zarzadzanie produktami</a>
+  </div>
+</div>

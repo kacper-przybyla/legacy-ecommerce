@@ -1,0 +1,53 @@
+<h2>Zamowienie #<%= @order.id %></h2>
+
+<div class="row">
+  <div class="col-md-8">
+    <div class="panel panel-default">
+      <div class="panel-heading">
+        Status:
+        <span class="label label-<%= @order.status == 'delivered' ? 'success' : (@order.status == 'cancelled' ? 'danger' : 'info') %>">
+          <%= @order.status_label %>
+        </span>
+      </div>
+      <div class="panel-body">
+        <h4>Produkty</h4>
+        <table class="table">
+          <tr><th>Produkt</th><th>Cena</th><th>Ilosc</th><th>Suma</th></tr>
+          <% @order.items.each do |item| %>
+          <tr>
+            <td><%= item['product_name'] %></td>
+            <td><%= format_price(item['price']) %></td>
+            <td><%= item['quantity'] %></td>
+            <td><%= format_price(item['subtotal']) %></td>
+          </tr>
+          <% end %>
+          <tr class="active">
+            <td colspan="3"><strong>RAZEM</strong></td>
+            <td><strong><%= format_price(@order.total) %></strong></td>
+          </tr>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-md-4">
+    <div class="panel panel-default">
+      <div class="panel-heading">Szczegoly zamowienia</div>
+      <div class="panel-body">
+        <p><strong>Data:</strong> <%= @order.created_at %></p>
+        <p><strong>Platnosc:</strong> <%= @order.payment_method %></p>
+        <% if @order.payment_ref %>
+          <p><strong>Nr transakcji:</strong> <%= @order.payment_ref %></p>
+        <% end %>
+        <hr>
+        <p><strong>Adres dostawy:</strong></p>
+        <p>
+          <%= @order.shipping_name %><br>
+          <%= @order.shipping_address %><br>
+          <%= @order.shipping_zip %> <%= @order.shipping_city %>
+        </p>
+      </div>
+    </div>
+    <a href="/orders" class="btn btn-default btn-block">Moje zamowienia</a>
+  </div>
+</div>

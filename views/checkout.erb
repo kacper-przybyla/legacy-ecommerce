@@ -1,0 +1,77 @@
+<h2>Zamowienie</h2>
+
+<div class="row">
+  <div class="col-md-8">
+    <form action="/checkout" method="post">
+      <div class="panel panel-default">
+        <div class="panel-heading"><h3 class="panel-title">Adres dostawy</h3></div>
+        <div class="panel-body">
+          <div class="form-group">
+            <label>Imie i nazwisko</label>
+            <input type="text" name="shipping_name" class="form-control"
+                   value="<%= current_user.name %>" required>
+          </div>
+          <div class="form-group">
+            <label>Adres</label>
+            <input type="text" name="shipping_address" class="form-control" required placeholder="ul. Przykladowa 1/2">
+          </div>
+          <div class="row">
+            <div class="col-md-4">
+              <div class="form-group">
+                <label>Kod pocztowy</label>
+                <input type="text" name="shipping_zip" class="form-control" required placeholder="00-000">
+              </div>
+            </div>
+            <div class="col-md-8">
+              <div class="form-group">
+                <label>Miasto</label>
+                <input type="text" name="shipping_city" class="form-control" required>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel panel-default">
+        <div class="panel-heading"><h3 class="panel-title">Metoda platnosci</h3></div>
+        <div class="panel-body">
+          <div class="radio">
+            <label><input type="radio" name="payment_method" value="card" checked> Karta platnicza</label>
+          </div>
+          <div class="radio">
+            <label><input type="radio" name="payment_method" value="transfer"> Przelew bankowy</label>
+          </div>
+          <!-- TODO: PayPal, BLIK - na razie niedostepne -->
+        </div>
+      </div>
+
+      <button type="submit" class="btn btn-success btn-lg btn-block">
+        Zloz zamowienie - <%= format_price(@cart_items.sum { |i| i[:subtotal] }) %>
+      </button>
+    </form>
+  </div>
+
+  <div class="col-md-4">
+    <div class="panel panel-info">
+      <div class="panel-heading"><h3 class="panel-title">Podsumowanie</h3></div>
+      <div class="panel-body">
+        <table class="table table-condensed">
+          <% @cart_items.each do |item| %>
+          <tr>
+            <td><%= item[:product].name %> (x<%= item[:quantity] %>)</td>
+            <td class="text-right"><%= format_price(item[:subtotal]) %></td>
+          </tr>
+          <% end %>
+          <tr>
+            <td><strong>Wysylka</strong></td>
+            <td class="text-right">GRATIS</td>
+          </tr>
+          <tr class="active">
+            <td><strong>RAZEM</strong></td>
+            <td class="text-right"><strong><%= format_price(@cart_items.sum { |i| i[:subtotal] }) %></strong></td>
+          </tr>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>

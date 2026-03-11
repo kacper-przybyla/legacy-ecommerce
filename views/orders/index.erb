@@ -1,0 +1,32 @@
+<h2>Moje zamowienia</h2>
+
+<% if @orders.empty? %>
+  <p class="text-muted">Nie masz jeszcze zadnych zamowien. <a href="/products">Zrob zakupy!</a></p>
+<% else %>
+  <table class="table table-striped">
+    <thead>
+      <tr>
+        <th>#</th>
+        <th>Data</th>
+        <th>Status</th>
+        <th>Kwota</th>
+        <th></th>
+      </tr>
+    </thead>
+    <tbody>
+      <% @orders.each do |order| %>
+      <tr>
+        <td><%= order.id %></td>
+        <td><%= order.created_at %></td>
+        <td>
+          <span class="label label-<%= order.status == 'delivered' ? 'success' : 'info' %>">
+            <%= order.status_label %>
+          </span>
+        </td>
+        <td><%= format_price(order.total) %></td>
+        <td><a href="/orders/<%= order.id %>" class="btn btn-default btn-xs">Szczegoly</a></td>
+      </tr>
+      <% end %>
+    </tbody>
+  </table>
+<% end %>
