@@ -1,27 +1,28 @@
-# Logs
-*.log
+# Environment & secrets
+.env.prod
+
 logs/
+notes.md
 
-# Temporary files
-tmp/*
-!tmp/.keep
+tmp/
+vendor/
 
-# Dependencies
-vendor/bundle/
+.claude/
 .bundle/
 
-# OS files
-.DS_Store
-.DS_Store?
+# Docker
+.dockerignore
 
-# Editor files
+# Database volumes (if mounted locally)
+postgres-data/
+
+# IDE
+.vscode/
+.idea/
 *.swp
 *.swo
 *~
-.vscode/
-.idea/
 
-# Environment files
-.env
-.env.local
-.env.*.local
+# OS
+.DS_Store
+Thumbs.db

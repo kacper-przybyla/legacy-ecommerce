@@ -4,7 +4,7 @@
 # Rezerwacje sa trzymane w Redis z TTL 15 minut
 
 class InventoryService
-  RESERVATION_TTL = 900  # 15 minut w sekundach
+  RESERVATION_TTL = ENV["REDIS_RESERVATION_TTL"]  # 15 minut w sekundach
 
   def self.available?(product_id, quantity)
     product = Product.find(product_id)

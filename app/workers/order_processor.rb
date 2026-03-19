@@ -22,9 +22,16 @@ require_relative '../services/payment_gateway'
 require_relative '../services/inventory_service'
 
 # Hardcoded - tak samo jak w app.rb
-DB_CONFIG  = { host: 'localhost', port: 5432, dbname: 'ecommerce_dev', user: 'postgres', password: 'postgres123' }
-RABBIT_URL = 'amqp://guest:guest@localhost:5672'
-REDIS_URL  = 'redis://:redispass123@localhost:6379/0'
+DB_CONFIG  = { 
+  host: ENV["POSTGRES_HOST"], 
+  port: ENV["POSTGRES_PORT"], 
+  dbname: ENV["POSTGRES_DB"], 
+  user: ENV["POSTGRES_USER"], 
+  password: ENV["POSTGRES_PASSWORD"] 
+}
+
+RABBIT_URL = ENV["RABBIT_URL"]
+REDIS_URL  = ENV["REDIS_URL"]
 QUEUE_NAME = 'ecommerce.payments'
 
 class MultiIO

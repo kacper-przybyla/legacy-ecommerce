@@ -15,8 +15,15 @@ require_relative '../models/user'
 require_relative '../models/order'
 require_relative '../services/email_service'
 
-DB_CONFIG  = { host: 'localhost', port: 5432, dbname: 'ecommerce_dev', user: 'postgres', password: 'postgres123' }
-RABBIT_URL = 'amqp://guest:guest@localhost:5672'
+DB_CONFIG  = { 
+  host: ENV["POSTGRES_HOST"], 
+  port: ENV["POSTGRES_PORT"], 
+  dbname: ENV["POSTGRES_DB"], 
+  user: ENV["POSTGRES_USER"], 
+  password: ENV["POSTGRES_PASSWORD"] 
+}
+
+RABBIT_URL = ENV["RABBIT_URL"]
 QUEUE_NAME = 'ecommerce.emails'
 
 class MultiIO

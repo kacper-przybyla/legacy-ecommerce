@@ -1,0 +1,31 @@
+# RabbitMQ config
+# Instalacja: sudo apt-get install rabbitmq-server
+# Potem: rabbitmq-plugins enable rabbitmq_management
+# Panel admina: http://localhost:15672 (guest/guest)
+
+# development:
+#   host: localhost
+#   port: 5672
+#   vhost: /
+#   username: guest
+#   password: guest
+#   queues:
+#     payments: ecommerce.payments
+#     emails: ecommerce.emails
+#     inventory: ecommerce.inventory
+
+# production:
+#   host: localhost  # ten sam serwer co aplikacja
+#   port: 5672
+#   vhost: /ecommerce
+#   username: ecommerce_mq
+#   password: Rabb1tMQProd2020!
+#   queues:
+#     payments: ecommerce.payments.prod
+#     emails: ecommerce.emails.prod
+#     inventory: ecommerce.inventory.prod
+
+# WAZNE: na produkcji trzeba recznie stworzyc vhost i usera
+# rabbitmqctl add_vhost /ecommerce
+# rabbitmqctl add_user ecommerce_mq Rabb1tMQProd2020!
+# rabbitmqctl set_permissions -p /ecommerce ecommerce_mq ".*" ".*" ".*"

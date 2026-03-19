@@ -1,0 +1,27 @@
+# Logs
+*.log
+logs/
+
+# Temporary files
+tmp/*
+!tmp/.keep
+
+# Dependencies
+vendor/bundle/
+.bundle/
+
+# OS files
+.DS_Store
+.DS_Store?
+
+# Editor files
+*.swp
+*.swo
+*~
+.vscode/
+.idea/
+
+# Environment files
+.env
+.env.local
+.env.*.local

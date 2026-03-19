@@ -4,7 +4,7 @@
 # Tomek probowal zrobic fallback do cookie ale sie posypalo wiec usunalem
 
 class Cart
-  CART_TTL = 86400 * 7  # 7 dni
+  CART_TTL = 86400 * (ENV["CART_TTL_DAYS"] || 7).to_i # 7 dni
 
   def initialize(session_id)
     @session_id = session_id

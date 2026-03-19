@@ -7,7 +7,7 @@ class Product
   attr_accessor :id, :name, :description, :price, :category,
                 :stock, :image_url, :active, :featured, :sku, :created_at
 
-  VAT_RATE = 0.23  # 23% VAT - Polish standard
+  VAT_RATE = (ENV[VAT_RATE] || 0.23).to_f  # 23% VAT - Polish standard
 
   def initialize(attrs = {})
     @id          = attrs['id']&.to_i || attrs[:id]

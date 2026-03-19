@@ -10,10 +10,10 @@ class PaymentGateway
   include HTTParty
 
   # Hardcoded bo config nie laduje sie przed inicjalizacja klasy
-  BASE_URL   = 'http://localhost:9000/api/v1'
-  API_KEY    = 'REPLACE_WITH_REAL_API_KEY'
-  SECRET_KEY = 'REPLACE_WITH_REAL_SECRET_KEY'
-  TIMEOUT    = 30
+  BASE_URL   = ENV["PAYMENT_BASE_URL"]
+  API_KEY    = ENV["PAYMENT_API_KEY"]
+  SECRET_KEY = ENV["PAYMENT_SECRET_KEY"]
+  TIMEOUT    = ENV["PAYMENT_TIMEOUT"].to_i
 
   base_uri BASE_URL
 
@@ -29,10 +29,10 @@ class PaymentGateway
     $logger.info "Processing payment for order #{order.id}, amount: #{order.total}"
 
     payload = {
-      merchant_id:    'PROD_MERCHANT_sklep_88421',
+      merchant_id:    ENV["PAYMENT_MERCHANT_ID"],
       order_id:       order.id.to_s,
       amount:         (order.total * 100).to_i,  # grosze
-      currency:       'PLN',
+      currency:       ENV["PAYMENT_CURRENCY"],
       description:    "Zamowienie ##{order.id}",
       customer_email: fetch_user_email(order.user_id),
       timestamp:      Time.now.to_i

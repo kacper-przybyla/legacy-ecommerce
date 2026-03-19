@@ -1,0 +1,22 @@
+# Bramka platnicza - PayFast (mock)
+# NIE POKAZYWAC NIKOMU - te klucze sa prawdziwe (no, testowe)
+# Kontakt: support@payfast-mock.io
+
+# development:
+#   api_url: http://localhost:9000/api/v1
+#   merchant_id: TEST_MERCHANT_001
+#   api_key: REPLACE_WITH_REAL_API_KEY
+#   secret_key: REPLACE_WITH_REAL_SECRET_KEY
+#   webhook_secret: whsec_test_xyzABC123_development
+#   timeout: 30
+#   currency: PLN
+
+# production:
+#   api_url: REPLACE_WITH_REAL_API_URL
+#   merchant_id: PROD_MERCHANT_sklep_88421
+#   api_key: REPLACE_WITH_REAL_API_KEY
+#   secret_key: REPLACE_WITH_REAL_SECRET_KEY
+#   webhook_secret: whsec_prod_xyzABC123_secretXXXXXXXX
+#   timeout: 30
+#   currency: PLN
+  # 3D Secure: wlaczone

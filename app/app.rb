@@ -47,22 +47,22 @@ require_relative 'services/inventory_service'
 # KONFIGURACJA - hardcoded bo YAML nie dziala na serwerze Marka
 # ===========================================================================
 
-APP_ROOT     = File.dirname(__FILE__)
-UPLOAD_DIR   = File.join(APP_ROOT, 'public', 'uploads')  # bylo: '/var/www/app/uploads' ale nie ma na tym serwerze
-LOG_DIR      = File.join(APP_ROOT, 'logs')
-TMP_DIR      = File.join(APP_ROOT, 'tmp')
-PID_DIR      = File.join(TMP_DIR, 'pids')
+APP_ROOT     = ENV["APP_ROOT_PATH"]
+UPLOAD_DIR   = ENV["UPLOAD_DIR_PATH"]  # bylo: '/var/www/app/uploads' ale nie ma na tym serwerze
+LOG_DIR      = ENV["LOG_DIR_PATH"]
+TMP_DIR      = ENV["TMP_DIR_PATH"]
+PID_DIR      = ENV["PID_DIR_PATH"]
 
 DB_CONFIG = {
-  host:     'localhost',
-  port:     5432,
-  dbname:   'ecommerce_dev',
-  user:     'postgres',
-  password: 'postgres123'
+  host:     ENV["POSTGRES_HOST"],
+  port:     ENV["POSTGRES_PORT"],
+  dbname:   ENV["POSTGRES_DB"],
+  user:     ENV["POSTGRES_USER"],
+  password: ENV["POSTGRES_PASSWORD"]
 }
 
-REDIS_URL  = 'redis://:redispass123@localhost:6379/0'
-RABBIT_URL = 'amqp://guest:guest@localhost:5672'
+REDIS_URL  = ENV["REDIS_URL"]
+RABBIT_URL = ENV["RABBIT_URL"]
 
 # ===========================================================================
 # INICJALIZACJA
@@ -70,7 +70,9 @@ RABBIT_URL = 'amqp://guest:guest@localhost:5672'
 
 # Logger - zapisuje do pliku i konsoli (dev mode)
 $logger = Logger.new(MultiIO.new(STDOUT, File.open(File.join(LOG_DIR, 'app.log'), 'a')))
-$logger.level = Logger::DEBUG  # TODO: na produkcji zmienic na INFO
+level_str = ENV['LOGGER_LEVEL'] || 'DEBUG'
+$logger.level = Logger.const_get(level_str.upcase)# TODO: na produkcji zmienic na INFO
+
 
 # Polaczenie z baza - bez retry, jak nie dziala to sie wysypie
 begin
@@ -122,19 +124,19 @@ end
 # ===========================================================================
 
 configure do
-  set :server, 'puma'
-  set :port, 4567
-  set :bind, '0.0.0.0'
-  set :root, APP_ROOT
-  set :views, File.join(APP_ROOT, 'views')
-  set :public_folder, File.join(APP_ROOT, 'public')
+  set :server, ENV["SINATRA_SERVER"]
+  set :port, ENV["SINATRA_PORT"]
+  set :bind, ENV["SINATRA_BIND"]
+  set :root, ENV["APP_ROOT_PATH"]
+  set :views, ENV["VIEWS_DIR_PATH"]
+  set :public_folder, ENV["PUBLIC_DIR_PATH"]
 
   # Sesje przez Redis
   use Rack::Session::Cookie,
-      key:          'ecommerce.session',
-      path:         '/',
-      expire_after:  86400,  # 1 dzien
-      secret:       'hardcoded_session_secret_do_not_use_in_prod_lol'
+      key:          ENV["RACK_SESSION_KEY"],
+      path:         ENV["RACK_SESSION_PATH"],
+      expire_after:  ENV["RACK_SESSION_EXPIRE_AFTER"].to_i,  # 1 dzien
+      secret:       ENV["RACK_SESSION_SECRET"]
       # TODO: wziac z env var ale nie wiadomo jak sie nazywa
 
   # enable :sessions  # wykomentowane - uzywamy explicit Rack::Session::Cookie powyzej

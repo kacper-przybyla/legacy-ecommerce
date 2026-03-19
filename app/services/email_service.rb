@@ -6,20 +6,19 @@
 require 'mail'
 
 class EmailService
-  SMTP_HOST   = 'localhost'
-  SMTP_PORT   = 1025
-  FROM_EMAIL  = 'noreply@sklep-lokalny.pl'
-  FROM_NAME   = 'Sklep Ecommerce'
+  SMTP_HOST   = ENV["SMTP_HOST"]
+  SMTP_PORT   = ENV["SMTP_PORT"].to_i
+  FROM_EMAIL  = ENV["FROM_EMAIL"]
+  FROM_NAME   = ENV["FROM_NAME"]
 
   def initialize
     Mail.defaults do
       delivery_method :smtp, {
-        address:   SMTP_HOST,
-        port:      SMTP_PORT,
-        # Bez TLS na dev - na produkcji trzeba zmienic recznie w kodzie
-        # enable_starttls_auto: true,
-        # user_name: 'zamowienia@sklep-ecommerce.pl',
-        # password:  'EmailProd#2021!',
+        address:   ENV["SMTP_HOST"],
+        port:      ENV["SMTP_PORT"],
+        enable_starttls_auto: ENV["SMTP_STARTTLS_AUTO"] == "true",
+        user_name: ENV["SMTP_USERNAME"],
+        password:  ENV["SMTP_PASSWORD"],
       }
     end
   end
@@ -72,7 +71,7 @@ class EmailService
         </p>
 
         <p>Status zamówienia możesz sprawdzić pod adresem:
-           http://localhost:4567/orders/#{order.id}</p>
+           #{ENV["APP_URL"]}/orders/#{order.id}</p>
 
         <p>Pozdrawiamy,<br>Zespół Sklepu</p>
         </body>
@@ -123,7 +122,7 @@ class EmailService
       from    "#{FROM_NAME} <#{FROM_EMAIL}>"
       to      user.email
       subject 'Reset hasla - Sklep Ecommerce'
-      body    "Kliknij w link aby zresetowac haslo:\nhttp://localhost:4567/reset_password/#{token}\n\nLink wazny 24h."
+      body    "Kliknij w link aby zresetowac haslo:\n#{ENV["APP_URL"]}/reset_password/#{token}\n\nLink wazny 24h."
     end
 
     mail.deliver!
