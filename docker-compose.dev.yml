@@ -1,0 +1,82 @@
+services:
+  web-app-service:
+    build:
+      context: ./app
+      dockerfile: Dockerfile.dev
+    env_file:
+      - .env.dev
+    volumes:
+      - ./app:/app
+    ports:
+      - "4567:4567"
+    tty: true
+    restart: no
+
+  email-service:
+    build:
+      context: ./app
+      dockerfile: Dockerfile.dev
+    command: ["rerun", "--pattern", "'**/*.rb'", "--", "bundle", "exec", "ruby", "./workers/email_sender.rb"]
+    env_file:
+      - .env.dev
+    volumes:
+      - ./app:/app
+    tty: true
+    restart: on-failure
+
+  order-service:
+    build:
+      context: ./app
+      dockerfile: Dockerfile.dev
+    command: ["rerun", "--pattern", "'**/*.rb'", "--", "bundle", "exec", "ruby", "./workers/order_processor.rb"]
+    env_file:
+      - .env.dev
+    volumes:
+      - ./app:/app
+    tty: true
+    restart: on-failure
+
+  payment-service:
+    build:
+      context: ./app
+      dockerfile: Dockerfile.dev
+    command: ["rerun", "--pattern", "'**/*.rb'", "--", "bundle", "exec", "ruby", "./workers/payment_processor.rb"]
+    env_file:
+      - .env.dev 
+    volumes:
+      - ./app:/app
+    tty: true
+    restart: on-failure
+
+  database-service:
+    env_file:
+      - .env.dev
+    ports:
+      - "5432:5432"
+    restart: no
+
+  redis-service:
+    env_file:
+      - .env.dev
+    ports:
+      - "6379:6379"
+    restart: no
+
+  rabbit-service:
+    env_file:
+      - .env.dev
+    ports:
+      - "15672:15672"
+    restart: no
+  
+  proxy-service:
+    restart: no
+
+  mailcatcher-service:
+    image: dockage/mailcatcher:0.9
+    container_name: ecommerce-mailcatcher
+    ports:
+      - "1080:1080"
+    networks:
+      - app-network
+   

@@ -1,11 +1,3 @@
-# Logs
-*.log
-logs/
-
-# Temporary files
-tmp/*
-!tmp/.keep
-
 # Dependencies
 vendor/bundle/
 .bundle/
@@ -25,3 +17,11 @@ vendor/bundle/
 .env
 .env.local
 .env.*.local
+
+# Runtime files
+logs/*.log
+tmp/*
+pids/*
+!logs/.gitkeep
+!tmp/.gitkeep
+!pids/.gitkeep

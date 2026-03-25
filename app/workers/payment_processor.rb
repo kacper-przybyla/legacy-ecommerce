@@ -6,6 +6,9 @@
 # Historia: Marek zrobil to jako osobny worker bo "skalowanie"
 # ale w praktyce rzadko uzywa sie wiecej niz jednej instancji
 
+$stdout.sync = true
+$stderr.sync = true
+
 $LOAD_PATH.unshift File.join(File.dirname(__FILE__), '..')
 
 require 'bunny'

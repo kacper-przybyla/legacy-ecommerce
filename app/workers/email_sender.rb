@@ -3,6 +3,9 @@
 # Worker emailowy - nasluchuje na kolejce emails
 # Uruchamiany: ruby workers/email_sender.rb
 
+$stdout.sync = true
+$stderr.sync = true
+
 $LOAD_PATH.unshift File.join(File.dirname(__FILE__), '..')
 
 require 'bunny'

@@ -40,12 +40,15 @@ gem 'rack', '~> 2.2'
 
 group :development do
   gem 'pry'
-  gem 'pry-byebug'
+  gem 'pry-byebug', '~> 3.10.0'
   gem 'shotgun'  # Auto-reload (dziala tylko na linux)
   gem 'rack-test'
+  gem 'rerun'
 end
 
 # UWAGA: nie usuwac tych gemow, produkcja sie wysypie
 # gem 'nokogiri' # chyba nie uzywamy ale nie wiadomo
 # gem 'rake' # moze byc potrzebne
 gem 'rake'
+
+

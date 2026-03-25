@@ -7,6 +7,9 @@
 # UWAGA: nie uruchamiac wielu instancji bez zrozumienia konsekwencji!
 # Tomek uruchomil 3 instancje i zamowienia sie powtorzly - 2021-08-15
 
+$stdout.sync = true
+$stderr.sync = true
+
 $LOAD_PATH.unshift File.join(File.dirname(__FILE__), '..')
 
 require 'bunny'

@@ -1,0 +1,144 @@
+kacper@kacper:~/VS_Code/devops_portfolio/legacy-ecommerce$ docker compose -f docker-compose.yml -f docker-compose.prod.yml --env-file .env.prod up -d
+[+] up 60/60
+ ✔ Image kacperprzybyla/ecommerce-webapp:1.4.2 Pulled                                                                                                                                                                                                    3.0ss
+ ✔ Image redis:7-alpine                        Pulled                                                                                                                                                                                                    15.1s
+ ✔ Image kacperprzybyla/ecommerce-proxy:1.4.2  Pulled                                                                                                                                                                                                    2.0ss
+ ✔ Image postgres:14-alpine                    Pulled                                                                                                                                                                                                    17.7s
+ ✔ Image rabbitmq:3-management                 Pulled                                                                                                                                                                                                    15.3s
+ ✔ Network legacy-ecommerce_app-network        Created                                                                                                                                                                                                   0.1s
+ ✔ Network legacy-ecommerce_proxy-network      Created                                                                                                                                                                                                   0.1s
+ ✔ Volume legacy-ecommerce_postgres-data       Created                                                                                                                                                                                                   0.0s
+ ✔ Container ecommerce-redis                   Healthy                                                                                                                                                                                                   6.7s
+ ✔ Container ecommerce-db                      Healthy                                                                                                                                                                                                   6.7s
+ ✔ Container ecommerce-rabbit                  Healthy                                                                                                                                                                                                   50.7s
+ ✔ Container ecommerce-payment                 Started                                                                                                                                                                                                   50.5s
+ ✔ Container ecommerce-order                   Started                                                                                                                                                                                                   50.5s
+ ✔ Container ecommerce-email                   Started                                                                                                                                                                                                   50.5s
+ ✔ Container ecommerce-webapp                  Started                                                                                                                                                                                                   50.5s
+ ✔ Container ecommerce-proxy                   Started                                                                                                                                                                                                   50.7s
+kacper@kacper:~/VS_Code/devops_portfolio/legacy-ecommerce$ docker logs ecommerce-order
+I, [2026-03-24T12:18:21.068743 #1]  INFO -- : Order processor started, PID: 1
+I, [2026-03-24T12:18:21.078263 #1]  INFO -- : DB connected
+I, [2026-03-24T12:18:21.080073 #1]  INFO -- : Redis connected
+I, [2026-03-24T12:18:21.085378 #1]  INFO -- : RabbitMQ connected
+I, [2026-03-24T12:18:21.094355 #1]  INFO -- : Waiting for messages on queue: ecommerce.payments
+I, [2026-03-24T12:18:21.094421 #1]  INFO -- : Press CTRL+C to stop
+kacper@kacper:~/VS_Code/devops_portfolio/legacy-ecommerce$ docker logs ecommerce-payment
+I, [2026-03-24T12:18:20.434183 #1]  INFO -- : Inventory/Payment worker started, PID: 1
+I, [2026-03-24T12:18:20.517140 #1]  INFO -- : Inventory worker listening on: ecommerce.inventory
+kacper@kacper:~/VS_Code/devops_portfolio/legacy-ecommerce$ docker logs ecommerce-email
+I, [2026-03-24T12:18:20.864024 #1]  INFO -- : Email sender worker started, PID: 1
+I, [2026-03-24T12:18:20.887187 #1]  INFO -- : Waiting for messages on: ecommerce.emails
+kacper@kacper:~/VS_Code/devops_portfolio/legacy-ecommerce$ curl -I http://localhost/
+HTTP/1.1 200 OK
+Server: nginx/1.29.6
+Date: Tue, 24 Mar 2026 12:23:58 GMT
+Content-Type: text/html;charset=utf-8
+Content-Length: 7460
+Connection: keep-alive
+Set-Cookie: ecommerce.session=BAh7B0kiD3Nlc3Npb25faWQGOgZFVG86HVJhY2s6OlNlc3Npb246OlNlc3Npb25JZAY6D0BwdWJsaWNfaWRJIkUzZTFiZmUwYzZhMDE5N2Y2MGM4ZTM3MmJiZWEwNTVhOTM1ZThhZDdhMDRlZmYwN2UwNTUwMTc1YTQ2OGQyNjk5BjsARkkiDGNhcnRfaWQGOwBGSSIlN2JkNjUxNjkzNzE0NzQxNTBhYzQzNGMxMjU5Y2E5YjQGOwBG--c8c359d7d130199c8191549165a19de3d8ed26b6; path=/; expires=Wed, 25 Mar 2026 12:23:58 GMT; HttpOnly
+X-XSS-Protection: 1; mode=block
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+
+kacper@kacper:~/VS_Code/devops_portfolio/legacy-ecommerce$ docker exec -it ecommerce-redis redis-cli -a R3d1sSecretProd! ping
+Warning: Using a password with '-a' or '-u' option on the command line interface may not be safe.
+PONG
+kacper@kacper:~/VS_Code/devops_portfolio/legacy-ecommerce$ docker exec -it ecommerce-rabbit rabbitmqctl list_queues name messages consumers
+Timeout: 60.0 seconds ...
+Listing queues for vhost / ...
+name	messages	consumers
+ecommerce.emails	0	1
+ecommerce.payments	0	1
+ecommerce.inventory	0	1
+kacper@kacper:~/VS_Code/devops_portfolio/legacy-ecommerce$ docker exec -it ecommerce-db psql -U ecommerce_user -d ecommerce_prod -c "SELECT id, email, role FROM users;"
+ id |         email         |   role   
+----+-----------------------+----------
+  1 | admin@test.com        | admin
+  2 | jan.kowalski@test.com | customer
+  3 | anna.nowak@test.com   | customer
+  4 | test@test.com         | customer
+(4 rows)
+
+kacper@kacper:~/VS_Code/devops_portfolio/legacy-ecommerce$ docker exec -it ecommerce-db psql -U ecommerce_user -d ecommerce_prod -c "SELECT id, name, price, stock FROM products LIMIT 5;"
+ id |                  name                   |  price  | stock 
+----+-----------------------------------------+---------+-------
+  1 | Laptop Dell Inspiron 15                 | 2499.99 |     5
+  2 | Smartphone Samsung Galaxy A52           |  899.00 |    12
+  3 | Sluchawki bezprzewodowe Sony WH-1000XM4 | 1299.00 |     3
+  4 | Klawiatura mechaniczna Logitech G413    |  399.00 |     8
+  5 | Monitor LG 27" 4K                       | 1899.00 |     2
+(5 rows)
+
+kacper@kacper:~/VS_Code/devops_portfolio/legacy-ecommerce$ curl -c cookies_prod.txt -b cookies_prod.txt -X POST http://localhost/login \
+  -d "email=admin@test.com&password=admin123" -v 2>&1 | grep -E "< HTTP|Location"
+< HTTP/1.1 302 Found
+< Location: http://localhost/
+kacper@kacper:~/VS_Code/devops_portfolio/legacy-ecommerce$ curl -c cookies_prod.txt -b cookies_prod.txt -X POST http://localhost/cart/add \
+  -d "product_id=2&quantity=1" -v 2>&1 | grep -E "< HTTP|Location"
+< HTTP/1.1 302 Found
+< Location: http://localhost/cart
+kacper@kacper:~/VS_Code/devops_portfolio/legacy-ecommerce$ curl -c cookies_prod.txt -b cookies_prod.txt -X POST http://localhost/checkout \
+  -d "shipping_name=Prod+Test&shipping_address=ul.+Testowa+1&shipping_city=Warszawa&shipping_zip=00-001&payment_method=card" \
+  -v 2>&1 | grep -E "< HTTP|Location"
+< HTTP/1.1 302 Found
+< Location: http://localhost/orders/5
+kacper@kacper:~/VS_Code/devops_portfolio/legacy-ecommerce$ docker exec -it ecommerce-db psql -U ecommerce_user -d ecommerce_prod \
+  -c "SELECT id, user_id, status, total FROM orders ORDER BY id DESC LIMIT 3;"
+ id | user_id |   status   |  total  
+----+---------+------------+---------
+  5 |       1 | processing |  899.00
+  4 |       4 | pending    |  399.00
+  3 |       3 | shipped    | 2848.99
+(3 rows)
+
+kacper@kacper:~/VS_Code/devops_portfolio/legacy-ecommerce$ docker exec -it ecommerce-db psql -U ecommerce_user -d ecommerce_prod \
+  -c "SELECT id, name, stock FROM products WHERE id = 2;"
+ id |             name              | stock 
+----+-------------------------------+-------
+  2 | Smartphone Samsung Galaxy A52 |    12
+(1 row)
+
+kacper@kacper:~/VS_Code/devops_portfolio/legacy-ecommerce$ docker logs ecommerce-order --tail=15
+docker logs ecommerce-email --tail=10
+I, [2026-03-24T12:18:21.068743 #1]  INFO -- : Order processor started, PID: 1
+I, [2026-03-24T12:18:21.078263 #1]  INFO -- : DB connected
+I, [2026-03-24T12:18:21.080073 #1]  INFO -- : Redis connected
+I, [2026-03-24T12:18:21.085378 #1]  INFO -- : RabbitMQ connected
+I, [2026-03-24T12:18:21.094355 #1]  INFO -- : Waiting for messages on queue: ecommerce.payments
+I, [2026-03-24T12:18:21.094421 #1]  INFO -- : Press CTRL+C to stop
+I, [2026-03-24T12:24:40.396021 #1]  INFO -- : Received message: {"order_id":5,"type":"new_order"}
+I, [2026-03-24T12:24:40.402031 #1]  INFO -- : Processing payment for order 5
+I, [2026-03-24T12:24:40.404473 #1]  INFO -- : Processing payment for order 5, amount: 899.0
+E, [2026-03-24T12:24:40.407390 #1] ERROR -- : Payment exception for order 5: HTTParty::UnsafeURIError Requested URI 'http://replace_with_real_api_url/charges' has host 'replace_with_real_api_url' but the configured base_uri 'http://REPLACE_WITH_REAL_API_URL' has host 'REPLACE_WITH_REAL_API_URL'. This request could send credentials to an unintended server.
+E, [2026-03-24T12:24:40.407454 #1] ERROR -- : Payment failed for order 5: Requested URI 'http://replace_with_real_api_url/charges' has host 'replace_with_real_api_url' but the configured base_uri 'http://REPLACE_WITH_REAL_API_URL' has host 'REPLACE_WITH_REAL_API_URL'. This request could send credentials to an unintended server.
+I, [2026-03-24T12:18:20.864024 #1]  INFO -- : Email sender worker started, PID: 1
+I, [2026-03-24T12:18:20.887187 #1]  INFO -- : Waiting for messages on: ecommerce.emails
+I, [2026-03-24T12:24:40.396695 #1]  INFO -- : Email job received: order_confirmation for order 5
+I, [2026-03-24T12:24:40.402044 #1]  INFO -- : Sending confirmation email for order 5 to admin@test.com
+E, [2026-03-24T12:24:41.328764 #1] ERROR -- : Email send failed for order 5: getaddrinfo: Name or service not known
+kacper@kacper:~/VS_Code/devops_portfolio/legacy-ecommerce$ curl -c cookies_prod.txt -b cookies_prod.txt \
+  -X POST http://localhost/admin/orders/1/status \
+  -d "status=shipped" -v 2>&1 | grep -E "< HTTP|Location"
+100    14    0     0  100    14      0     69 --:--:-- --:--:-- --:--:--    68< HTTP/1.1 302 Found
+< Location: http://localhost/admin/orders
+kacper@kacper:~/VS_Code/devops_portfolio/legacy-ecommerce$ docker logs ecommerce-email --tail=5
+I, [2026-03-24T12:18:20.864024 #1]  INFO -- : Email sender worker started, PID: 1
+I, [2026-03-24T12:18:20.887187 #1]  INFO -- : Waiting for messages on: ecommerce.emails
+I, [2026-03-24T12:24:40.396695 #1]  INFO -- : Email job received: order_confirmation for order 5
+I, [2026-03-24T12:24:40.402044 #1]  INFO -- : Sending confirmation email for order 5 to admin@test.com
+E, [2026-03-24T12:24:41.328764 #1] ERROR -- : Email send failed for order 5: getaddrinfo: Name or service not known
+kacper@kacper:~/VS_Code/devops_portfolio/legacy-ecommerce$ docker compose -f docker-compose.yml -f docker-compose.prod.yml --env-file .env.prod down -v
+[+] down 11/11
+ ✔ Container ecommerce-order              Removed                                                                                                                                                                                                         0.3s
+ ✔ Container ecommerce-payment            Removed                                                                                                                                                                                                         0.4s
+ ✔ Container ecommerce-email              Removed                                                                                                                                                                                                         0.4s
+ ✔ Container ecommerce-proxy              Removed                                                                                                                                                                                                         0.4s
+ ✔ Container ecommerce-webapp             Removed                                                                                                                                                                                                         0.5s
+ ✔ Container ecommerce-rabbit             Removed                                                                                                                                                                                                         2.3s
+ ✔ Container ecommerce-redis              Removed                                                                                                                                                                                                         0.2s
+ ✔ Container ecommerce-db                 Removed                                                                                                                                                                                                         0.3s
+ ✔ Network legacy-ecommerce_app-network   Removed                                                                                                                                                                                                         0.2s
+ ✔ Volume legacy-ecommerce_postgres-data  Removed                                                                                                                                                                                                         0.1s
+ ✔ Network legacy-ecommerce_proxy-network Removed                                                                                                                                                                                                         0.1s
+kacper@kacper:~/VS_Code/devops_portfolio/legacy-ecommerce$ 

@@ -2,7 +2,6 @@
 .env.prod
 
 logs/
-notes.md
 
 tmp/
 vendor/
